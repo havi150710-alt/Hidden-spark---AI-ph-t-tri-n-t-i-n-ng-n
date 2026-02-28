@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hệ thống Định hướng Học tập & Nghề nghiệp</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#4e73df,#1cc88a);
+  margin:0;
+  padding:30px;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+h1{text-align:center;}
+.group{margin-top:40px;}
+.question{
+  background:#f8f9fc;
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:10px;
+}
+input[type="text"]{
+  width:100%;
+  padding:8px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+button{
+  margin-top:30px;
+  padding:12px 30px;
+  font-size:16px;
+  border:none;
+  border-radius:25px;
+  background:#4e73df;
+  color:white;
+  cursor:pointer;
+}
+.result{
+  margin-top:40px;
+  padding:20px;
+  background:#eef2ff;
+  border-radius:15px;
+}
+canvas{max-width:500px;margin:auto;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Phân tích Định hướng Học tập & Nghề nghiệp</h1>
+<form id="survey"></form>
+<button onclick="calculate()">Phân tích định hướng</button>
+
+<div class="result">
+<canvas id="radarChart"></canvas>
+<div id="analysis"></div>
+</div>
+
+</div>
+
+<script>
+
+const groups = {
+"Tư duy":[
+"Tôi thường tự kiểm tra lại lời giải để tìm sai sót.",
+"Mô tả cách bạn xử lý một bài toán khó.",
+"Tôi thích phân tích nguyên nhân sâu xa của vấn đề.",
+"Kể một lần bạn phản biện bằng lập luận logic.",
+"Tôi đặt câu hỏi khi chưa hiểu bản chất.",
+"Mô tả cách bạn tìm tài liệu học thêm.",
+"Tôi thích chứng minh hơn là ghi nhớ.",
+"Kể cách bạn phân tích một vấn đề xã hội.",
+"Tôi so sánh nhiều phương án trước khi chọn.",
+"Mô tả cách bạn ra quyết định quan trọng.",
+"Tôi hứng thú với bài toán tư duy.",
+"Mô tả cách bạn học môn Toán/Lý/Hóa.",
+"Tôi thích tranh luận học thuật.",
+"Kể lần bạn bảo vệ quan điểm của mình.",
+"Tôi chú ý chi tiết nhỏ trong bài học.",
+"Mô tả cách bạn tìm lỗi sai.",
+"Tôi phân tích cấu trúc khi đọc văn bản.",
+"Kể lần bạn giải thích vấn đề cho người khác.",
+"Tôi thích sơ đồ hóa kiến thức.",
+"Mô tả cách bạn hệ thống bài học."
+],
+"Kỷ luật":[
+"Tôi có kế hoạch học tập hàng tuần.",
+"Mô tả cách bạn quản lý thời gian mùa thi.",
+"Tôi hoàn thành bài dù không ai nhắc.",
+"Kể cách bạn vượt qua sự trì hoãn.",
+"Tôi đúng hạn deadline.",
+"Mô tả thói quen học mỗi ngày.",
+"Tôi giữ tập trung khi học.",
+"Kể cách bạn tránh xao nhãng.",
+"Tôi ưu tiên việc quan trọng.",
+"Mô tả cách bạn xử lý nhiều việc cùng lúc.",
+"Tôi tự đặt mục tiêu điểm số.",
+"Kể lần bạn kiên trì đạt mục tiêu.",
+"Tôi không bỏ cuộc giữa chừng.",
+"Mô tả lần bạn duy trì nỗ lực dài hạn.",
+"Tôi ngủ nghỉ hợp lý để học hiệu quả.",
+"Kể cách bạn giữ cân bằng học – nghỉ.",
+"Tôi ít phụ thuộc cảm hứng.",
+"Mô tả cách bạn duy trì động lực.",
+"Tôi chuẩn bị trước bài mới.",
+"Kể cách bạn ôn tập trước kiểm tra."
+],
+"Sáng tạo":[
+"Tôi nghĩ ra cách làm khác hướng dẫn.",
+"Mô tả một ý tưởng độc đáo bạn từng làm.",
+"Tôi kết hợp nhiều môn với nhau.",
+"Kể lần bạn cải tiến phương pháp học.",
+"Tôi hay đặt câu hỏi 'Nếu như...?'",
+"Mô tả một giải pháp sáng tạo bạn từng nghĩ.",
+"Tôi thích làm dự án mở.",
+"Kể lần bạn nghĩ khác số đông.",
+"Tôi thích thử nghiệm cái mới.",
+"Mô tả lần bạn thất bại nhưng rút kinh nghiệm.",
+"Tôi thích thiết kế nội dung.",
+"Kể về sản phẩm sáng tạo bạn từng làm.",
+"Tôi liên tưởng nhanh giữa các ý tưởng.",
+"Mô tả cách bạn brainstorm.",
+"Tôi thích môi trường linh hoạt.",
+"Kể lần bạn đổi hướng suy nghĩ.",
+"Tôi thích nghệ thuật hoặc truyền thông.",
+"Mô tả cách bạn phát triển ý tưởng.",
+"Tôi tự tin trình bày ý tưởng mới.",
+"Kể cách bạn thuyết phục người khác bằng sáng tạo."
+],
+"Công nghệ":[
+"Tôi hứng thú với công nghệ mới.",
+"Mô tả kỹ năng số bạn tự học.",
+"Tôi thích tối ưu quy trình bằng công cụ số.",
+"Kể lần bạn dùng công nghệ giải quyết vấn đề.",
+"Tôi quan tâm AI/lập trình.",
+"Mô tả lần bạn sửa lỗi kỹ thuật.",
+"Tôi học nhanh phần mềm mới.",
+"Kể lần bạn hỗ trợ người khác về công nghệ.",
+"Tôi thích phân tích dữ liệu.",
+"Mô tả cách bạn tìm hiểu công cụ mới.",
+"Tôi theo dõi xu hướng công nghệ.",
+"Kể dự án công nghệ bạn từng tham gia.",
+"Tôi hiểu cách hệ thống vận hành.",
+"Mô tả lần bạn cải thiện hiệu suất bằng kỹ thuật.",
+"Tôi thích logic máy tính.",
+"Kể cách bạn học lập trình (nếu có).",
+"Tôi tò mò về bảo mật thông tin.",
+"Mô tả kiến thức công nghệ bạn yêu thích.",
+"Tôi thích làm việc với máy tính.",
+"Kể lần bạn tự sửa lỗi thiết bị."
+],
+"Lãnh đạo":[
+"Tôi chủ động nhận vai trò nhóm trưởng.",
+"Mô tả lần bạn dẫn dắt nhóm.",
+"Tôi biết phân chia công việc hợp lý.",
+"Kể cách bạn xử lý xung đột nhóm.",
+"Tôi tự tin thuyết trình.",
+"Mô tả lần bạn truyền cảm hứng cho người khác.",
+"Tôi biết lắng nghe ý kiến.",
+"Kể lần bạn thương lượng thành công.",
+"Tôi thích tổ chức hoạt động.",
+"Mô tả cách bạn điều phối dự án.",
+"Tôi chịu trách nhiệm khi nhóm sai.",
+"Kể lần bạn đứng ra bảo vệ nhóm.",
+"Tôi dễ tạo ảnh hưởng tích cực.",
+"Mô tả phong cách lãnh đạo của bạn.",
+"Tôi thích làm việc tập thể.",
+"Kể cách bạn giải quyết mâu thuẫn.",
+"Tôi có khả năng kết nối người khác.",
+"Mô tả lần bạn xây dựng tinh thần đội.",
+"Tôi đưa ra quyết định khi cần.",
+"Kể lần bạn điều hành sự kiện."
+]
+};
+
+const form=document.getElementById("survey");
+let qIndex=1;
+
+for(const group in groups){
+  const divGroup=document.createElement("div");
+  divGroup.className="group";
+  divGroup.innerHTML=`<h2>${group}</h2>`;
+
+  groups[group].forEach((question,i)=>{
+    const div=document.createElement("div");
+    div.className="question";
+
+    if(i%2===0){
+      div.innerHTML=`<b>Câu ${qIndex}:</b> ${question}<br>
+      <input type="radio" name="q${qIndex}" value="1"> Không
+      <input type="radio" name="q${qIndex}" value="2"> Đôi khi
+      <input type="radio" name="q${qIndex}" value="3"> Thường xuyên`;
+    }else{
+      div.innerHTML=`<b>Câu ${qIndex}:</b> ${question}
+      <input type="text" name="q${qIndex}">`;
+    }
+
+    divGroup.appendChild(div);
+    qIndex++;
+  });
+
+  form.appendChild(divGroup);
+}
+
+function calculate(){
+
+  let scores=[0,0,0,0,0];
+  let gIndex=0;
+  let q=1;
+
+  for(const group in groups){
+
+    groups[group].forEach((question,i)=>{
+
+      if(i%2===0){
+        const selected=document.querySelector(`input[name="q${q}"]:checked`);
+        if(selected) scores[gIndex]+=parseInt(selected.value);
+      }else{
+        const text=document.querySelector(`input[name="q${q}"]`).value.trim();
+        if(text.length>=20) scores[gIndex]+=3;
+      }
+
+      q++;
+    });
+
+    gIndex++;
+  }
+
+  showChart(scores);
+  generateAnalysis(scores);
+}
+
+function showChart(data){
+  new Chart(document.getElementById("radarChart"),{
+    type:'radar',
+    data:{
+      labels:Object.keys(groups),
+      datasets:[{
+        label:'Mức độ phát triển',
+        data:data,
+        fill:true
+      }]
+    },
+    options:{scales:{r:{suggestedMin:0,suggestedMax:60}}}
+  });
+}
+
+function generateAnalysis(scores){
+
+  const labels=Object.keys(groups);
+  const sorted=[...scores].map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+  const top1=labels[sorted[0][1]];
+  const top2=labels[sorted[1][1]];
+
+  document.getElementById("analysis").innerHTML=`
+  <h3>📌 Phong cách nổi bật:</h3>
+  ${top1} kết hợp ${top2}.<br><br>
+
+  <h3>📊 Minh chứng dữ liệu:</h3>
+  Điểm số theo thứ tự: ${labels.map((l,i)=>l+": "+scores[i]).join(" | ")}<br><br>
+
+  <h3>🏫 Môi trường học phù hợp:</h3>
+  Môi trường phát triển mạnh ${top1} và ${top2}, ưu tiên thực hành và chiều sâu.<br><br>
+
+  <h3>💼 Nhóm ngành gợi ý:</h3>
+  Tùy tổ hợp điểm, phù hợp các ngành liên quan đến ${top1} và ${top2}.
+  `;
+}
+
+</script>
+</body>
+</html>
